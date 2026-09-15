@@ -211,9 +211,6 @@ html[data-theme="night"] .hud-node { background:linear-gradient(135deg, rgba(159
 @keyframes cubeSpin { to{transform:rotateX(360deg) rotateY(360deg);} }
 @keyframes cornerDrift { to{transform:rotate(42deg) scale(1.12);} }
 @keyframes lineWake { 0%{opacity:0.4;} 100%{opacity:1;} }
-@keyframes cursorPing { 0%,100%{transform:translate(-50%,-50%) scale(1);opacity:0.88;} 50%{transform:translate(-50%,-50%) scale(1.25);opacity:0.38;} }
-@keyframes reticleSpin { to{ transform:translate(-50%,-50%) rotate(360deg); } }
-@keyframes reticleSpinRev { to{ transform:translate(-50%,-50%) rotate(-360deg); } }
 
 @keyframes airplaneFly {
   0%   { left: -240px; top: 55%; opacity: 0; transform: translateY(-50%) scaleX(1); }
@@ -237,95 +234,6 @@ html[data-theme="night"] .hud-node { background:linear-gradient(135deg, rgba(159
 }
 
 ::selection { background:var(--accent); color:white; }
-
-body.cursor-enabled,
-body.cursor-enabled a,
-body.cursor-enabled button,
-body.cursor-enabled .card,
-body.cursor-enabled .chip {
-  cursor: none;
-}
-
-.cursor-dot,
-.cursor-ring {
-  position:fixed;
-  left:0;
-  top:0;
-  border-radius:50%;
-  pointer-events:none;
-  z-index:2000;
-  transform:translate(-50%,-50%);
-  opacity:0;
-  transition:opacity 0.18s ease, width 0.18s ease, height 0.18s ease, border-color 0.18s ease, background 0.18s ease;
-}
-.cursor-dot {
-  width:8px;
-  height:8px;
-  background:var(--tape);
-  box-shadow:0 0 18px var(--tape), 0 0 34px var(--accent-glow);
-}
-.cursor-ring {
-  width:34px;
-  height:34px;
-  border:1px solid var(--accent);
-  box-shadow:0 0 28px var(--accent-glow);
-  mix-blend-mode:multiply;
-}
-html[data-theme="night"] .cursor-ring { mix-blend-mode:screen; }
-.cursor-ring::after {
-  content:'';
-  position:absolute;
-  inset:7px;
-  border-radius:50%;
-  border:1px dashed var(--accent-2);
-  animation:orbitSpin 2.8s linear infinite;
-}
-body.cursor-ready .cursor-dot,
-body.cursor-ready .cursor-ring { opacity:1; }
-body.cursor-hover .cursor-dot {
-  width:12px;
-  height:12px;
-  background:var(--accent-3);
-  box-shadow:0 0 18px rgba(181,71,102,0.38);
-}
-body.cursor-hover .cursor-ring {
-  width:54px;
-  height:54px;
-  border-color:var(--tape);
-  animation:cursorPing 1.2s ease-in-out infinite;
-}
-
-/* ── unique reticle cursor ── */
-.cursor-reticle {
-  position:fixed; left:0; top:0; width:0; height:0; z-index:1999; pointer-events:none;
-  opacity:0; transition:opacity 0.2s ease;
-}
-body.cursor-ready .cursor-reticle { opacity:1; }
-.cursor-reticle .bracket {
-  position:absolute; left:0; top:0; width:52px; height:52px;
-  transform:translate(-50%,-50%) rotate(0deg);
-  animation:reticleSpin 7s linear infinite;
-}
-.cursor-reticle .bracket span {
-  position:absolute; width:11px; height:11px; border-color:var(--accent-2); opacity:0.8;
-}
-.cursor-reticle .bracket span:nth-child(1){ left:0;top:0; border-top:1.5px solid; border-left:1.5px solid; }
-.cursor-reticle .bracket span:nth-child(2){ right:0;top:0; border-top:1.5px solid; border-right:1.5px solid; }
-.cursor-reticle .bracket span:nth-child(3){ left:0;bottom:0; border-bottom:1.5px solid; border-left:1.5px solid; }
-.cursor-reticle .bracket span:nth-child(4){ right:0;bottom:0; border-bottom:1.5px solid; border-right:1.5px solid; }
-.cursor-reticle .bracket.inner {
-  width:30px; height:30px; animation:reticleSpinRev 4.5s linear infinite;
-  opacity:0.55;
-}
-.cursor-reticle .bracket.inner span { border-color:var(--tape); width:7px; height:7px; }
-body.cursor-hover .cursor-reticle .bracket { width:72px; height:72px; }
-body.cursor-hover .cursor-reticle .bracket.inner { width:44px; height:44px; }
-.cursor-trail {
-  position:fixed; left:0; top:0; width:5px; height:5px; border-radius:50%;
-  background:var(--accent-2); z-index:1998; pointer-events:none;
-  transform:translate(-50%,-50%); opacity:0; will-change:transform,opacity;
-}
-body.cursor-ready .cursor-trail { opacity:0.55; }
 
 #particle-canvas { position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0.55; }
 
@@ -835,22 +743,11 @@ footer a:hover { text-decoration:underline; }
   *,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;}
   .tech-bg::after{display:none;}
 }
-@media(pointer:coarse){
-  body.cursor-enabled, body.cursor-enabled a, body.cursor-enabled button, body.cursor-enabled .card, body.cursor-enabled .chip { cursor:auto; }
-  .cursor-dot, .cursor-ring, .cursor-reticle, .cursor-trail { display:none; }
-}
-
 </style>
 </head>
 <body>
 
 <div id="scroll-progress" aria-hidden="true"></div>
-<div class="cursor-dot" aria-hidden="true"></div>
-<div class="cursor-ring" aria-hidden="true"></div>
-<div class="cursor-reticle" aria-hidden="true">
-  <div class="bracket outer"><span></span><span></span><span></span><span></span></div>
-  <div class="bracket inner"><span></span><span></span><span></span><span></span></div>
-</div>
 <div class="tech-bg" aria-hidden="true">
   <span class="hud-node one"></span>
   <span class="hud-node two"></span>
@@ -1028,7 +925,7 @@ footer a:hover { text-decoration:underline; }
         </div>
       </div>
       <div class="skill-grid">
-        <div class="skill-block"><h4><span class="num">02</span> Finance</h4><div class="skill-tags"><span>Financial Modelling</span><span>Stock Trading</span><span>Corporate Finance</span><span>Asset Management</span></div></div>
+        <div class="skill-block"><h4><span class="num">02</span> Finance</h4><div class="skill-tags"><span>Financial Products &amp; Instruments</span><span>Risk Management</span><span>Time Series Analytics</span><span>Risk Analytics</span><span>Financial Modelling &amp; Forecasting</span></div></div>
         <div class="skill-block"><h4><span class="num">03</span> Quality Assurance &amp; IT Management</h4><div class="skill-tags"><span>User Acceptance Testing (UAT)</span><span>Agile</span><span>DevOps</span><span>Scrum</span><span>JIRA</span></div></div>
         <div class="skill-block"><h4><span class="num">04</span> Data &amp; Analytics</h4><div class="skill-tags"><span>Power BI</span><span>Tableau</span><span>Pandas</span><span>Microsoft Excel</span><span>Power Query</span><span>Matplotlib</span><span>NumPy</span></div></div>
         <div class="skill-block"><h4><span class="num">05</span> Business Application / Automation</h4><div class="skill-tags"><span>Microsoft Power Automate</span><span>Microsoft Power Apps</span><span>Dataverse</span><span>SharePoint</span></div></div>
@@ -1436,56 +1333,6 @@ document.querySelectorAll('.card:not(.project-card-detailed)').forEach(card => {
   });
 });
 
-// Unique reticle-and-comet cursor (desktop / fine pointer only)
-if (window.matchMedia('(pointer: fine)').matches) {
-  const cursorDot = document.querySelector('.cursor-dot');
-  const cursorRing = document.querySelector('.cursor-ring');
-  const cursorReticle = document.querySelector('.cursor-reticle');
-  document.body.classList.add('cursor-enabled');
-
-  const TRAIL_COUNT = 7;
-  const trailPoints = [];
-  for (let i = 0; i < TRAIL_COUNT; i++) {
-    const t = document.createElement('div');
-    t.className = 'cursor-trail';
-    document.body.appendChild(t);
-    trailPoints.push({ el: t, x: 0, y: 0 });
-  }
-
-  let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
-  let ready = false;
-
-  document.addEventListener('pointermove', e => {
-    mouseX = e.clientX; mouseY = e.clientY;
-    if (!ready) { ready = true; document.body.classList.add('cursor-ready'); trailPoints.forEach(p => { p.x = mouseX; p.y = mouseY; }); }
-    if (cursorDot) { cursorDot.style.left = mouseX + 'px'; cursorDot.style.top = mouseY + 'px'; }
-    if (cursorRing) { cursorRing.style.left = mouseX + 'px'; cursorRing.style.top = mouseY + 'px'; }
-    if (cursorReticle) { cursorReticle.style.left = mouseX + 'px'; cursorReticle.style.top = mouseY + 'px'; }
-  }, { passive: true });
-
-  document.addEventListener('pointerdown', () => document.body.classList.add('cursor-hover'));
-  document.addEventListener('pointerup', () => { if (!document.querySelector(':hover')?.closest('a,button,.card,.chip')) document.body.classList.remove('cursor-hover'); });
-
-  const hoverTargets = 'a, button, .card, .chip, .skill-tags span, .icon-btn';
-  document.addEventListener('mouseover', e => { if (e.target.closest(hoverTargets)) document.body.classList.add('cursor-hover'); });
-  document.addEventListener('mouseout', e => { if (e.target.closest(hoverTargets)) document.body.classList.remove('cursor-hover'); });
-
-  function trailLoop() {
-    let leadX = mouseX, leadY = mouseY;
-    trailPoints.forEach((p, i) => {
-      p.x += (leadX - p.x) * 0.32;
-      p.y += (leadY - p.y) * 0.32;
-      const scale = 1 - i / (TRAIL_COUNT + 1);
-      p.el.style.transform = `translate(-50%,-50%) scale(${scale})`;
-      p.el.style.left = p.x + 'px';
-      p.el.style.top = p.y + 'px';
-      p.el.style.opacity = 0.5 * scale;
-      leadX = p.x; leadY = p.y;
-    });
-    requestAnimationFrame(trailLoop);
-  }
-  requestAnimationFrame(trailLoop);
-}
 </script>
 </body>
 </html>
